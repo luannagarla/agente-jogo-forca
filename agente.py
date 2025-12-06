@@ -1,6 +1,7 @@
 import random
 from persistencia import carregar_conhecimento, salvar_conhecimento
 from palavras_aux import carregar_base_inicial_de_arquivo
+from frequentes import carregar_frequentes
 
 class AgenteForca:
     def __init__(self, tamanho_alvo):
@@ -36,20 +37,40 @@ class AgenteForca:
         vogais_disponiveis = [v for v in vogais if v not in usadas]
 
         if vogais_disponiveis:
-            if random.random() < 0.6:
-                return vogais_disponiveis[0]
+            # escolha com peso (mais aleatório e natural)
+            chances = [0.40, 0.30, 0.30]   
+            escolha_tipo = random.choices([1, 2, 3], weights=chances, k=1)[0]
 
-            return random.choice(vogais_disponiveis)
+            if escolha_tipo == 1:
+                return min(vogais_disponiveis, key=lambda v: vogais.index(v))
+
+            elif escolha_tipo == 2:
+                return random.choice(vogais_disponiveis)
+
+            else:
+                # aleatória, mas favorece "a, e, o"
+                principais = [v for v in ["a", "e", "o"] if v in vogais_disponiveis]
+                if principais:
+                    return random.choice(principais)
+                return random.choice(vogais_disponiveis)
 
         # chuta consoantes de acordo com a frequencia de uso no portugues 
         consoantes_disponiveis = [l for l in frequencia_portugues if l not in usadas]
 
         if consoantes_disponiveis:
-            if random.random() < 0.7:
+            chances = [0.50, 0.30, 0.20] 
+            escolha_tipo = random.choices([1, 2, 3], weights=chances, k=1)[0]
+
+            if escolha_tipo == 1:
                 return consoantes_disponiveis[0]
 
-            limite = min(5, len(consoantes_disponiveis))
-            return random.choice(consoantes_disponiveis[:limite])
+            elif escolha_tipo == 2:
+                limite = min(5, len(consoantes_disponiveis))
+                top5 = consoantes_disponiveis[:limite]
+                return random.choice(top5)
+
+            else:
+                return random.choice(consoantes_disponiveis)
 
         # se só sobrou as com frequencia baixa ele chuta mesmo assim, fazer o que (mas quase nnc cai nesse trecho)
         alfabeto = "abcdefghijklmnopqrstuvwxyz"
@@ -61,19 +82,17 @@ class AgenteForca:
 
 
     def tentar_chutar_palavra(self, estado_atual, tentadas, palavras_usadas):
-        padrao = "".join(estado_atual)
         faltando = estado_atual.count("_")
         tamanho = len(estado_atual)
-        
-        # Ele só chuta se estiver faltando duas letras, caso contrário retorna none e na main chuta letra
+
         if faltando > 2:
             return None
 
-        compativeis = []
+        comp_frequentes = []
+        comp_normais = []
 
-        for palavra in self.conhecimento["palavras_conhecidas"]:
-            if len(palavra) != tamanho:
-                continue
+        # buscar nas frequentes
+        for palavra in carregar_frequentes(tamanho):
             if palavra in palavras_usadas:
                 continue
 
@@ -84,12 +103,34 @@ class AgenteForca:
                     break
 
             if encaixa:
-                compativeis.append(palavra)
+                comp_frequentes.append(palavra)
 
-        if not compativeis:
+        # buscar na base geral
+        for palavra in self.conhecimento["palavras_conhecidas"]:
+            if len(palavra) != tamanho or palavra in palavras_usadas:
+                continue
+
+            encaixa = True
+            for i in range(tamanho):
+                if estado_atual[i] != "_" and estado_atual[i] != palavra[i]:
+                    encaixa = False
+                    break
+
+            if encaixa:
+                comp_normais.append(palavra)
+
+        # se existirem frequentes compatíveis, usa só elas
+        if comp_frequentes:
+            lista = comp_frequentes
+        else:
+            lista = comp_normais
+
+        if not lista:
             return None
 
         freq = self.conhecimento["frequencia_letras"]
-        compativeis.sort(key=lambda p: sum(freq.get(x,0) for x in p), reverse=True)
-        top = compativeis[:3] if len(compativeis) >= 3 else compativeis
+        lista.sort(key=lambda p: sum(freq.get(l, 0) for l in p), reverse=True)
+
+        top = lista[:3] if len(lista) >= 3 else lista
+
         return random.choice(top)

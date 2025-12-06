@@ -5,6 +5,7 @@ from ambiente import Forca
 from agente import AgenteForca
 from persistencia import salvar_conhecimento
 from palavras_aux import carregar_base_inicial_de_arquivo
+from frequentes import adicionar_frequente
 
 HANGMAN = [
 """
@@ -131,9 +132,10 @@ def main():
 
         if chute is not None:
             print(f"Agente tenta chutar a palavra inteira: {chute}")
-            palavras_usadas.add(chute)
-            time.sleep(1)
-            jogo.tentar_palavra(chute)
+            resultado = jogo.tentar_palavra(chute)
+            if not resultado:
+                palavras_usadas.add(chute)
+
             continue 
 
         letra = agente.escolher_letra(jogo.estado, jogo.tentadas)
@@ -146,7 +148,8 @@ def main():
 
 
     mostrar_estado(jogo)
-
+    adicionar_frequente(palavra_secreta)
+    
     if jogo.acertou():
         print("\n🎉 O AGENTE GANHOU!")
     else:
