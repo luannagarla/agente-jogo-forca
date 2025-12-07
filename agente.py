@@ -134,3 +134,16 @@ class AgenteForca:
         top = lista[:3] if len(lista) >= 3 else lista
 
         return random.choice(top)
+
+    def registrar_palavra(self, palavra):
+        palavra = palavra.lower()
+
+        if palavra not in self.conhecimento["palavras_conhecidas"]:
+            self.conhecimento["palavras_conhecidas"].append(palavra)
+
+        for letra in palavra:
+            self.conhecimento["frequencia_letras"][letra] = (
+                self.conhecimento["frequencia_letras"].get(letra, 0) + 1
+            )
+
+        salvar_conhecimento(self.conhecimento)

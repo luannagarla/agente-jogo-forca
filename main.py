@@ -1,160 +1,133 @@
-import os
-import time
+from kivy.app import App
+from kivy.uix.boxlayout import BoxLayout
+from kivy.uix.image import Image
+from kivy.uix.button import Button
+from kivy.uix.label import Label
+from kivy.uix.textinput import TextInput
+from kivy.core.window import Window
+from kivy.clock import Clock
 
 from ambiente import Forca
 from agente import AgenteForca
-from persistencia import salvar_conhecimento
-from palavras_aux import carregar_base_inicial_de_arquivo
-from frequentes import adicionar_frequente
 
-HANGMAN = [
-"""
-  +---+
-      |
-      |
-      |
-      |
-      |
-===========
-""",
-"""
-  +---+
-  |   |
-      |
-      |
-      |
-      |
-===========
-""",
-"""
-  +---+
-  |   |
-  O   |
-      |
-      |
-      |
-===========
-""",
-"""
-  +---+
-  |   |
-  O   |
-  |   |
-      |
-      |
-===========
-""",
-"""
-  +---+
-  |   |
-  O   |
- /|   |
-      |
-      |
-===========
-""",
-"""
-  +---+
-  |   |
-  O   |
- /|\\  |
-      |
-      |
-===========
-""",
-"""
-  +---+
-  |   |
-  O   |
- /|\\  |
- /    |
-      |
-===========
-""",
-"""
-  +---+
-  |   |
-  O   |
- /|\\  |
- / \\  |
-      |
-===========
-"""
-]
 
-def limpar_tela():
-    os.system("cls" if os.name == "nt" else "clear")
+Window.size = (420, 700)
 
-def mostrar_estado(jogo):
-    limpar_tela()
-    print(HANGMAN[jogo.erros])
-    print("Palavra:", " ".join(jogo.estado))
-    print("Tentativas restantes:", jogo.max_erros - jogo.erros)
-    print("Letras tentadas:", ", ".join(sorted(jogo.tentadas)))
 
-    print("Histórico:")
-    for i, (tipo, valor, resultado) in enumerate(jogo.historico, start=1):
-        acerto = "✔️" if resultado else "❌"
-        if tipo == "letra":
-            print(f"{i}. Tentou letra: {valor} → {acerto}")
-        else:
-            print(f"{i}. Tentou palavra: {valor} → {acerto}")
-    print("\n")
+class ForcaUI(BoxLayout):
+    def __init__(self, **kwargs):
+        super().__init__(orientation="vertical", padding=20, spacing=20, **kwargs)
 
-def main():
-    limpar_tela()
-    print("=== AGENTE INTELIGENTE DA FORCA ===")
-
-    palavra_secreta = input("\nDigite a palavra secreta: ").strip().lower()
-    tamanho_alvo = len(palavra_secreta)
-    jogo = Forca(palavra_secreta)
-    agente = AgenteForca(tamanho_alvo)
-    palavras_usadas = set()
-
-    mais_palavras = carregar_base_inicial_de_arquivo(tamanho_alvo)
-    for p in mais_palavras:
-        if p not in agente.conhecimento["palavras_conhecidas"]:
-            agente.conhecimento["palavras_conhecidas"].append(p)
-            for letra in p:
-                agente.conhecimento["frequencia_letras"][letra] = \
-                    agente.conhecimento["frequencia_letras"].get(letra, 0) + 1
-
-    salvar_conhecimento(agente.conhecimento)
-
-    while not jogo.acabou():
-        mostrar_estado(jogo)
-
-        chute = agente.tentar_chutar_palavra(
-            estado_atual=jogo.estado,
-            tentadas=jogo.tentadas,
-            palavras_usadas=palavras_usadas
+        self.title = Label(
+            text=" Jgo da Forca",
+            font_size=32,
+            size_hint=(1, 0.1)
         )
+        self.add_widget(self.title)
 
-        if chute is not None:
-            print(f"Agente tenta chutar a palavra inteira: {chute}")
-            resultado = jogo.tentar_palavra(chute)
-            if not resultado:
-                palavras_usadas.add(chute)
+        self.input_palavra = TextInput(
+            hint_text="Digite a palavra secreta...",
+            multiline=False,
+            size_hint=(1, 0.12),
+            font_size=24
+        )
+        self.add_widget(self.input_palavra)
 
-            continue 
+        self.btn = Button(
+            text="Iniciar",
+            size_hint=(1, 0.15),
+            font_size=26,
+            background_color=(0.2, 0.6, 1, 1)
+        )
+        self.btn.bind(on_press=self.novo_jogo)
+        self.add_widget(self.btn)
 
-        letra = agente.escolher_letra(jogo.estado, jogo.tentadas)
-        if letra is None:
-            break
+        self.img = Image(
+            source="images/hang0.png",
+            allow_stretch=True,
+            keep_ratio=True,
+            size_hint=(1, 0.35)
+        )
+        self.add_widget(self.img)
 
-        print(f"Agente tenta a letra: {letra}")
-        time.sleep(1)
-        jogo.tentar_letra(letra)
+        self.lbl_palavra = Label(
+            text="_ _ _ _ _",
+            font_size=40,
+            size_hint=(1, 0.12),
+            halign="center",
+            valign="middle"
+        )
+        self.add_widget(self.lbl_palavra)
+
+        self.lbl_log = Label(
+            text="Aguardando jogo...",
+            font_size=20,
+            size_hint=(1, 0.15),
+            halign="center",
+            valign="middle"
+        )
+        self.add_widget(self.lbl_log)
+
+        self.jogo = None
+        self.agente = None
+
+    def novo_jogo(self, *args):
+        palavra_digitada = self.input_palavra.text.strip().lower()
+
+        if palavra_digitada:
+            palavra = palavra_digitada
+        else:
+            from random import choice
+            lista = ["uva", "casa", "faca", "bala", "bola", "fogo", "mala", "sapo", "limao"]
+            palavra = choice(lista)
+
+        tamanho = len(palavra)
+
+        self.jogo = Forca(palavra)
+        self.agente = AgenteForca(tamanho)
+
+        self.input_palavra.text = ""
+        self.lbl_log.text = "Agente pensando..."
+        self.lbl_palavra.text = "_ " * tamanho
+
+        self.atualizar_interface()
+
+        Clock.schedule_once(self.loop_agente, 1.0)
+
+    def atualizar_interface(self):
+        erros = self.jogo.erros
+        if erros > 6:
+            erros = 6
+
+        self.img.source = f"images/hang{erros}.png"
+        self.img.reload()
+
+        self.lbl_palavra.text = " ".join(self.jogo.estado)
+
+    def loop_agente(self, *args):
+        if not self.jogo or self.jogo.acabou():
+            return
+
+        chute = self.agente.escolher_letra(self.jogo.estado, self.jogo.tentadas)
+        resultado = self.jogo.tentar_letra(chute)
+
+        self.lbl_log.text = f"Tentou: {chute}"
+        self.atualizar_interface()
+
+        if not self.jogo.acabou():
+            Clock.schedule_once(self.loop_agente, 0.7)
+        else:
+            if self.jogo.acertou():
+                self.lbl_log.text = "Agente venceu!"
+                self.agente.registrar_palavra("".join(self.jogo.estado))
+            else:
+                self.lbl_log.text = f"Perdeu! Era: {self.jogo.palavra}"
 
 
-    mostrar_estado(jogo)
-    adicionar_frequente(palavra_secreta)
-    
-    if jogo.acertou():
-        print("\n🎉 O AGENTE GANHOU!")
-    else:
-        print("\n💀 O AGENTE PERDEU!")
-        print("A palavra era:", palavra_secreta)
+class ForcaApp(App):
+    def build(self):
+        return ForcaUI()
+
 
 if __name__ == "__main__":
-    main()
+    ForcaApp().run()

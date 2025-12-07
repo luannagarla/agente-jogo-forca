@@ -1,0 +1,50 @@
+# --- AMBIENTE VIRTUAL ---
+venv/
+env/
+kivy_env/
+*/Lib/
+*/Scripts/
+*/Include/
+
+# --- ARQUIVOS PYTHON ---
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# --- LOGS, CACHE, LIXO ---
+*.log
+*.tmp
+*.cache
+*.bak
+
+# Kivy cache
+.kivy/
+.kivy_cache/
+build/
+bin/
+
+# --- CONFIGURAÇÕES DO VS CODE ---
+.vscode/
+.settings/
+
+# --- ARQUIVOS DE SISTEMA ---
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- ARQUIVOS GERADOS EM RUNTIME ---
+palavras.json
+frequentes.txt
+erro_execucao.txt
+
+# --- ARQUIVOS DE TESTE E DEBUG ---
+test_*.py
+debug_*.txt
+
+# --- ARQUIVOS DA INTERFACE VISUAL ---
+images/*.png
+
+# --- ARQUIVOS QUE VOCÊ NÃO QUER VERSIONAR ---
+# (caso deseje que a pasta exista mas vazia)
+!images/.keep
