@@ -1,88 +1,56 @@
+# 🤖 AI Agent: Autonomous Hangman Player
 
-# Agente jogador de FORCA 🔠
+Este projeto implementa um **agente inteligente** capaz de jogar automaticamente o jogo da **forca**, utilizando estratégias baseadas em **frequência de palavras** e **filtragem dinâmica de hipóteses**.
 
-Este projeto implementa um **agente inteligente** capaz de jogar automaticamente o jogo da **forca**, aprendendo novas palavras e tomando decisões de forma autônoma.
+O sistema simula um processo de tomada de decisão semelhante ao humano, aprendendo e refinando suas escolhas ao longo do jogo.
 
-Você pode jogar de dois jeitos:
+---
 
-- 🖥️ **Modo Terminal** (estilo clássico)
-- 📱 **Modo Visual (Kivy)** com imagens e interface amigável
+## 🎯 Objetivo
 
-## 🔨 Pré-requisitos 
-Para rodar o projeto, você precisa ter instalado:
+Desenvolver um agente capaz de:
 
-- [🐍 Python 3.11](https://www.python.org/downloads/release/python-3116/)
+- Jogar forca de forma autônoma
+- Tomar decisões com base em informação parcial
+- Reduzir o espaço de busca dinamicamente
+- Melhorar sua eficiência com heurísticas linguísticas
 
-- 📁 Instale o ambiente virtual para o Kivy
-  - No terminal, dentro da pasta do projeto:
+---
+
+## 🧠 Abordagem de IA
+
+O agente utiliza uma estratégia baseada em:
+
+### 🔹 Filtragem de hipóteses
+- Seleciona apenas palavras com o mesmo tamanho da palavra secreta
+- Remove palavras incompatíveis a cada nova tentativa
+
+### 🔹 Heurística de frequência
+- Prioriza palavras mais frequentes no idioma
+- Aumenta a probabilidade de acertos iniciais
+
+### 🔹 Normalização de dados
+- Remove acentos
+- Filtra palavras inválidas
+- Mantém consistência no processamento
+
+---
+
+## 🎮 Modos de Execução
+
+- 🖥️ **Modo Terminal** → execução simples via console  
+- 📱 **Modo Visual (Kivy)** → interface gráfica com elementos visuais
+
+---
+
+## 🔨 Pré-requisitos
+
+- 🐍 Python 3.11  
+- 📦 Biblioteca Kivy (para modo visual)
+
+### Instalação do ambiente:
 
 ```bash
 python -m venv kivy_env
 kivy_env\Scripts\activate
 pip install kivy
-```
-
-## 🚀  Como rodar 
-
-### Modo terminal 
-Baixe o projeto e abra o terminal/prompt na pasta baixada
-
-Exemplo no Windows:
-
-1️⃣ No CMD, digite:
-```bash 
-cd C:\Users\SeuNome\Donwloads\agent
-```
-
-2️⃣ Rode o jogo:
-```bash
-python jogo_forca.py
-```
-
-### Modo visual 
-Baixe o projeto e abra o terminal/prompt na pasta baixada
-
-Exemplo no Windows:
-
-1️⃣ No CMD, digite:
-```bash 
-cd C:\Users\SeuNome\Donwloads\agent
-```
-
-2️⃣ Rode o jogo:
-```bash
-kivy_env\Scripts\activate
-python main.py
-```
-
-## 🕹️ Funcionamento
-Ao iniciar uma partida, o agente carrega automaticamente uma base de palavras do dicionário (palavra.txt) filtrada para ter exatamente o mesmo tamanho da palavra secreta.
-
-Essas palavras são limpas, normalizadas e armazenadas em palavras.json, que funciona como a memória permanente do agente.
-
-**O arquivo palavras_aux.py é responsável por:**
-
-✔ processar o dicionário bruto (palavras.txt)
-
-✔ limpar palavras inválidas
-
-✔ filtrar apenas palavras úteis para o jogo
-
-✔ normalizar acentos (ex.: “coração” → “coracao”)
-
-✔ remover palavras que não parecem português
-
-✔ retornar apenas palavras do tamanho correto
-
-
-**O arquivo frequentes.py é responsável por:**
-
-✔ melhorar o desempenho da IA
-
-✔ palavras frequentes têm maior probabilidade de serem corretas
-
-✔ reduz a busca dentro do dicionário completo
-
-✔ ajuda o agente a acertar mais rápido
-
-✔ deixa o comportamento mais natural (como um humano chutando palavras comuns)
